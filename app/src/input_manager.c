@@ -8,6 +8,7 @@
 #include "android/input.h"
 #include "android/keycodes.h"
 #include "events.h"
+#include "file_pusher.h"
 #include "input_events.h"
 #include "screen.h"
 #include "shortcut_mod.h"
@@ -49,6 +50,10 @@ sc_input_manager_init(struct sc_input_manager *im,
     im->next_sequence = 1; // 0 is reserved for SC_SEQUENCE_INVALID
 
     im->disconnected = false;
+
+    im->drag_out.candidate = false;
+    im->drag_out.moved = false;
+    im->drag_out.armed = false;
 }
 
 static void
@@ -745,6 +750,92 @@ sc_input_manager_get_position(struct sc_input_manager *im, float x,
     };
 }
 
+// Minimum press duration without moving, so that a swipe leaving the window is
+// not interpreted as a file drag
+#define DRAG_OUT_HOLD_NS SDL_MS_TO_NS(400)
+#define DRAG_OUT_SLOP 12
+
+static bool
+is_outside_window(struct sc_input_manager *im, float x, float y) {
+    int w, h;
+    if (!SDL_GetWindowSize(im->screen->window, &w, &h)) {
+        return false;
+    }
+    return x < 0 || y < 0 || x >= w || y >= h;
+}
+
+static void
+set_drag_cursor(bool dragging) {
+    static SDL_Cursor *cursor;
+    if (dragging && !cursor) {
+        cursor = SDL_CreateSystemCursor(SDL_SYSTEM_CURSOR_MOVE);
+    }
+    SDL_SetCursor(dragging ? cursor : SDL_GetDefaultCursor());
+}
+
+// Release the pointer on the device where it was pressed, so that nothing is
+// moved or opened on the device
+static void
+release_at_origin(struct sc_input_manager *im) {
+    struct sc_position position =
+        sc_input_manager_get_position(im, im->drag_out.x, im->drag_out.y);
+
+    struct sc_mouse_motion_event motion = {
+        .position = position,
+        .pointer_id = SC_POINTER_ID_MOUSE,
+        .xrel = 0,
+        .yrel = 0,
+        .buttons_state = im->mouse_buttons_state,
+    };
+    im->mp->ops->process_mouse_motion(im->mp, &motion);
+
+    im->mouse_buttons_state &= ~SC_MOUSE_BUTTON_LEFT;
+
+    struct sc_mouse_click_event click = {
+        .position = position,
+        .action = SC_ACTION_UP,
+        .button = SC_MOUSE_BUTTON_LEFT,
+        .pointer_id = SC_POINTER_ID_MOUSE,
+        .buttons_state = im->mouse_buttons_state,
+    };
+    im->mp->ops->process_mouse_click(im->mp, &click);
+}
+
+// Return true if the motion event must not be forwarded to the device
+static bool
+drag_out_motion(struct sc_input_manager *im,
+                const SDL_MouseMotionEvent *event) {
+    if (im->drag_out.armed) {
+        return true;
+    }
+    if (!im->drag_out.candidate) {
+        return false;
+    }
+
+    bool held = event->timestamp - im->drag_out.timestamp >= DRAG_OUT_HOLD_NS;
+    float dx = event->x - im->drag_out.x;
+    float dy = event->y - im->drag_out.y;
+    if (!im->drag_out.moved && dx * dx + dy * dy > DRAG_OUT_SLOP * DRAG_OUT_SLOP) {
+        im->drag_out.moved = true;
+        if (!held) {
+            // this is a swipe
+            im->drag_out.candidate = false;
+            return false;
+        }
+    }
+
+    if (!held || !is_outside_window(im, event->x, event->y)) {
+        return false;
+    }
+
+    im->drag_out.candidate = false;
+    im->drag_out.armed = true;
+    release_at_origin(im);
+    set_drag_cursor(true);
+    LOGI("Release outside the window to copy the file to the computer");
+    return true;
+}
+
 static void
 sc_input_manager_process_mouse_motion(struct sc_input_manager *im,
                                       const SDL_MouseMotionEvent *event) {
@@ -754,6 +845,10 @@ sc_input_manager_process_mouse_motion(struct sc_input_manager *im,
 
     if (event->which == SDL_TOUCH_MOUSEID) {
         // simulated from touch events, so it's a duplicate
+        return;
+    }
+
+    if (drag_out_motion(im, event)) {
         return;
     }
 
@@ -864,6 +959,21 @@ sc_input_manager_process_mouse_button(struct sc_input_manager *im,
         im->mouse_buttons_state &= ~button;
     }
 
+    if (button == SC_MOUSE_BUTTON_LEFT) {
+        if (!down && im->drag_out.armed) {
+            // the pointer is already released on the device
+            im->drag_out.armed = false;
+            set_drag_cursor(false);
+            if (is_outside_window(im, event->x, event->y)) {
+                struct sc_position position = sc_input_manager_get_position(
+                        im, im->drag_out.x, im->drag_out.y);
+                sc_file_pusher_request_pull(im->fp, position);
+            }
+            return;
+        }
+        im->drag_out.candidate = false;
+    }
+
     SDL_Keymod keymod = SDL_GetModState();
     bool ctrl_pressed = keymod & SDL_KMOD_CTRL;
     bool shift_pressed = keymod & SDL_KMOD_SHIFT;
@@ -951,6 +1061,16 @@ sc_input_manager_process_mouse_button(struct sc_input_manager *im,
 
     assert(im->mp->ops->process_mouse_click);
     im->mp->ops->process_mouse_click(im->mp, &evt);
+
+    if (down && button == SC_MOUSE_BUTTON_LEFT && control && im->fp
+            && !use_finger && !im->mp->relative_mode) {
+        im->drag_out.candidate = true;
+        im->drag_out.moved = false;
+        im->drag_out.armed = false;
+        im->drag_out.x = event->x;
+        im->drag_out.y = event->y;
+        im->drag_out.timestamp = event->timestamp;
+    }
 
     if (im->mp->relative_mode) {
         assert(!im->vfinger_down); // vfinger must not be used in relative mode

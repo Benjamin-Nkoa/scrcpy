@@ -268,6 +268,7 @@ struct scrcpy_options {
     const char *record_filename;
     const char *window_title;
     const char *push_target;
+    const char *pull_target;
     const char *render_driver;
     const char *video_codec_options;
     const char *audio_codec_options;

@@ -29,6 +29,7 @@ src = [
     'src/opengl.c',
     'src/options.c',
     'src/packet_merger.c',
+    'src/pull_finder.c',
     'src/receiver.c',
     'src/recorder.c',
     'src/scrcpy.c',
@@ -293,6 +294,10 @@ if get_option('buildtype') == 'debug'
             'src/util/str.c',
             'src/util/strbuf.c',
             'src/util/term.c',
+        ]],
+        ['test_pull_finder', [
+            'tests/test_pull_finder.c',
+            'src/pull_finder.c',
         ]],
         ['test_command_windows', [
           'tests/test_command_windows.c',

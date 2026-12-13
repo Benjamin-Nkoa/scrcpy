@@ -48,6 +48,16 @@ struct sc_input_manager {
     uint64_t next_sequence; // used for request acknowledgements
 
     bool disconnected;
+
+    // Drag a file out of the window to copy it to the computer
+    struct {
+        bool candidate; // left button pressed on the device screen
+        bool moved; // the pointer moved since the press
+        bool armed; // the pointer left the window after a long press
+        float x;
+        float y;
+        uint64_t timestamp; // of the press, in nanoseconds
+    } drag_out;
 };
 
 struct sc_input_manager_params {

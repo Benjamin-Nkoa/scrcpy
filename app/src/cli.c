@@ -22,6 +22,7 @@
 enum {
     OPT_WINDOW_TITLE = 1000,
     OPT_PUSH_TARGET,
+    OPT_PULL_TARGET,
     OPT_ALWAYS_ON_TOP,
     OPT_CROP,
     OPT_RECORD_FORMAT,
@@ -784,6 +785,15 @@ static const struct sc_option options[] = {
         .longopt = "print-fps",
         .text = "Start FPS counter, to print framerate logs to the console. "
                 "It can be started or stopped at any time with MOD+i.",
+    },
+    {
+        .longopt_id = OPT_PULL_TARGET,
+        .longopt = "pull-target",
+        .argdesc = "path",
+        .text = "Set the computer directory receiving the files dragged out "
+                "of the window (keep the left button pressed on a file, then "
+                "drag it outside).\n"
+                "Default is the Downloads folder.",
     },
     {
         .longopt_id = OPT_PUSH_TARGET,
@@ -2717,6 +2727,9 @@ parse_args_with_getopt(struct scrcpy_cli_args *args, int argc, char *argv[],
                 break;
             case OPT_WINDOW_BORDERLESS:
                 opts->window_borderless = true;
+                break;
+            case OPT_PULL_TARGET:
+                opts->pull_target = optarg;
                 break;
             case OPT_PUSH_TARGET:
                 opts->push_target = optarg;

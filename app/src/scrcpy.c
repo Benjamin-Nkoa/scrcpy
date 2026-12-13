@@ -562,7 +562,8 @@ scrcpy(struct scrcpy_options *options) {
 
     if (options->window && options->control) {
         if (!sc_file_pusher_init(&s->file_pusher, &s->controller, serial,
-                                 options->push_target)) {
+                                 options->push_target,
+                                 options->pull_target)) {
             goto end;
         }
         fp = &s->file_pusher;

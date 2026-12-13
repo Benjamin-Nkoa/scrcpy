@@ -80,6 +80,7 @@ _scrcpy() {
         --power-off-on-close
         --prefer-text
         --print-fps
+        --pull-target=
         --push-target=
         -r --record=
         --raw-key-events
@@ -230,6 +231,7 @@ _scrcpy() {
         |-m|--max-size \
         |--new-display \
         |-p|--port \
+        |--pull-target \
         |--push-target \
         |--rotation \
         |--screen-off-timeout \

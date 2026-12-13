@@ -146,3 +146,18 @@ Note that some gallery apps only show files from a fixed list of folders
 (typically `DCIM/Camera`) in their main view; the file is then still reachable
 through the system Photo Picker and the folder view, but may not appear on the
 gallery home screen.
+
+
+## Drag a file to the computer
+
+In a file manager on the device, keep the left button pressed on a file (at
+least half a second), drag it outside the scrcpy window and release. The file is
+copied to the Downloads folder of the computer:
+
+```bash
+scrcpy --pull-target="C:\Users\me\Desktop"
+```
+
+The file is identified from the name displayed under the pointer, so the file
+manager must show names with their extension. Folders, multiple selection,
+`--crop`, `--new-display` and UHID mouse mode are not supported.

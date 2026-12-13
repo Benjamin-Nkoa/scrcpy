@@ -8,6 +8,7 @@ const struct scrcpy_options scrcpy_options_default = {
     .record_filename = NULL,
     .window_title = NULL,
     .push_target = NULL,
+    .pull_target = NULL,
     .render_driver = NULL,
     .video_codec_options = NULL,
     .audio_codec_options = NULL,

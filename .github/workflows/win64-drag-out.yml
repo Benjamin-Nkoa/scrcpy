@@ -1,0 +1,41 @@
+name: Windows 64 (drag out)
+
+on:
+  push:
+  workflow_dispatch:
+
+env:
+  VERSION: drag-out
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: |
+          sudo apt update
+          sudo apt install -y meson ninja-build nasm \
+             mingw-w64 mingw-w64-tools libz-mingw-w64-dev
+
+      - name: Build server
+        run: release/build_server.sh
+        env:
+          GRADLE: gradle
+
+      - name: Build client
+        run: release/build_windows.sh 64
+
+      - name: Add server
+        run: cp release/work/build-server/server/scrcpy-server release/work/build-win64/dist/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: scrcpy-win64-drag-out
+          path: release/work/build-win64/dist/
