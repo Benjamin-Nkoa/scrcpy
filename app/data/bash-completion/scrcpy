@@ -60,6 +60,7 @@ _scrcpy() {
         --no-audio-playback
         --no-cleanup
         --no-clipboard-autosync
+        --no-file-panel
         --no-downsize-on-error
         --no-key-repeat
         --no-mipmaps
@@ -80,7 +81,6 @@ _scrcpy() {
         --power-off-on-close
         --prefer-text
         --print-fps
-        --pull-target=
         --push-target=
         -r --record=
         --raw-key-events
@@ -231,7 +231,6 @@ _scrcpy() {
         |-m|--max-size \
         |--new-display \
         |-p|--port \
-        |--pull-target \
         |--push-target \
         |--rotation \
         |--screen-off-timeout \

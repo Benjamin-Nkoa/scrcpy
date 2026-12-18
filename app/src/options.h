@@ -268,7 +268,6 @@ struct scrcpy_options {
     const char *record_filename;
     const char *window_title;
     const char *push_target;
-    const char *pull_target;
     const char *render_driver;
     const char *video_codec_options;
     const char *audio_codec_options;
@@ -343,6 +342,7 @@ struct scrcpy_options {
     bool legacy_paste;
     bool power_off_on_close;
     bool clipboard_autosync;
+    bool file_panel;
     bool downsize_on_error;
     bool tcpip;
     const char *tcpip_dst;

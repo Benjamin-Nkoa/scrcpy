@@ -18,6 +18,7 @@ src = [
     'src/egl.c',
     'src/events.c',
     'src/file_pusher.c',
+    'src/phone_files.c',
     'src/fps_counter.c',
     'src/frame_buffer.c',
     'src/hwdec.c',
@@ -29,7 +30,6 @@ src = [
     'src/opengl.c',
     'src/options.c',
     'src/packet_merger.c',
-    'src/pull_finder.c',
     'src/receiver.c',
     'src/recorder.c',
     'src/scrcpy.c',
@@ -86,6 +86,7 @@ if host_machine.system() == 'windows'
     src += [
         'src/util/command.c',
         'src/sys/win/file.c',
+        'src/sys/win/file_panel.c',
         'src/sys/win/process.c',
         windows.compile_resources('scrcpy-windows.rc'),
     ]
@@ -96,6 +97,7 @@ if host_machine.system() == 'windows'
 else
     src += [
         'src/sys/unix/file.c',
+        'src/sys/unix/file_panel.c',
         'src/sys/unix/process.c',
     ]
     if host_machine.system() == 'darwin'
@@ -178,6 +180,10 @@ endif
 if host_machine.system() == 'windows'
     dependencies += cc.find_library('mingw32')
     dependencies += cc.find_library('ws2_32')
+    dependencies += cc.find_library('comctl32')
+    dependencies += cc.find_library('ole32')
+    dependencies += cc.find_library('shell32')
+    dependencies += cc.find_library('uuid')
 endif
 
 check_functions = [
@@ -295,10 +301,6 @@ if get_option('buildtype') == 'debug'
             'src/util/strbuf.c',
             'src/util/term.c',
         ]],
-        ['test_pull_finder', [
-            'tests/test_pull_finder.c',
-            'src/pull_finder.c',
-        ]],
         ['test_command_windows', [
           'tests/test_command_windows.c',
           'src/util/command.c',
@@ -318,6 +320,10 @@ if get_option('buildtype') == 'debug'
         ['test_orientation', [
             'tests/test_orientation.c',
             'src/options.c',
+        ]],
+        ['test_phone_files', [
+            'tests/test_phone_files.c',
+            'src/phone_files.c',
         ]],
         ['test_strbuf', [
             'tests/test_strbuf.c',

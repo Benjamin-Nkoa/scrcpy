@@ -148,16 +148,30 @@ through the system Photo Picker and the folder view, but may not appear on the
 gallery home screen.
 
 
-## Drag a file to the computer
+## Phone files panel (Windows)
 
-In a file manager on the device, keep the left button pressed on a file (at
-least half a second), drag it outside the scrcpy window and release. The file is
-copied to the Downloads folder of the computer:
+On Windows, a "phone files" panel is docked next to the scrcpy window. It lists
+the storage of the device (internal storage by default), with a quick access
+list (Downloads, Camera, Screenshots, WhatsApp…), sorting by name, date or size,
+and a path bar.
+
+ - **drag files or folders** from the panel to Windows Explorer, the desktop,
+   an e-mail…: they are copied from the device first (a progress bar and a
+   _Cancel_ button are displayed), then dropped. For a big file, release the
+   button when the copy is finished and drag again (it is then instantaneous);
+ - **double-click** a folder to open it, or a file to open it on the computer;
+ - **right-click** for _Save on the PC…_, _Open on the PC_, _Copy the path_;
+ - **drop files from the computer** onto the panel to send them to the folder
+   currently displayed;
+ - `Enter`, `Backspace` and `F5` open the selection, go to the parent folder and
+   refresh.
+
+Show or hide it with <kbd>MOD</kbd>+<kbd>e</kbd>, or disable it with:
 
 ```bash
-scrcpy --pull-target="C:\Users\me\Desktop"
+scrcpy --no-file-panel
 ```
 
-The file is identified from the name displayed under the pointer, so the file
-manager must show names with their extension. Folders, multiple selection,
-`--crop`, `--new-display` and UHID mouse mode are not supported.
+The files copied from the device are kept in a temporary folder, deleted when
+scrcpy exits.
+

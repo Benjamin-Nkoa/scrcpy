@@ -13,6 +13,7 @@
 #include "decoder.h"
 #include "demuxer.h"
 #include "events.h"
+#include "file_panel.h"
 #include "file_pusher.h"
 #include "hwdec.h"
 #include "keyboard_sdk.h"
@@ -356,6 +357,7 @@ scrcpy(struct scrcpy_options *options) {
 
     bool server_started = false;
     bool file_pusher_initialized = false;
+    struct sc_file_panel *file_panel = NULL;
     bool recorder_initialized = false;
     bool recorder_started = false;
 #ifdef HAVE_V4L2
@@ -562,8 +564,7 @@ scrcpy(struct scrcpy_options *options) {
 
     if (options->window && options->control) {
         if (!sc_file_pusher_init(&s->file_pusher, &s->controller, serial,
-                                 options->push_target,
-                                 options->pull_target)) {
+                                 options->push_target)) {
             goto end;
         }
         fp = &s->file_pusher;
@@ -830,6 +831,13 @@ aoa_complete:
             goto end;
         }
         screen_initialized = true;
+
+        if (options->file_panel && options->control
+                && options->video_playback) {
+            file_panel = sc_file_panel_start(serial, controller,
+                                             s->screen.window);
+            s->screen.im.file_panel = file_panel; // may be NULL
+        }
     }
 
     bool needs_video_decoder = options->video_playback;
@@ -1035,6 +1043,12 @@ end:
         sc_usb_stop(&s->usb);
     }
 #endif
+    if (file_panel) {
+        // It uses the controller and the screen window, so it must be stopped
+        // before them
+        s->screen.im.file_panel = NULL;
+        sc_file_panel_stop(file_panel);
+    }
     if (controller_started) {
         sc_controller_stop(&s->controller);
     }

@@ -9,6 +9,7 @@
 #include <SDL3/SDL_keycode.h>
 
 #include "controller.h"
+#include "file_panel.h"
 #include "file_pusher.h"
 #include "options.h"
 #include "trait/gamepad_processor.h"
@@ -18,6 +19,7 @@
 struct sc_input_manager {
     struct sc_controller *controller;
     struct sc_file_pusher *fp;
+    struct sc_file_panel *file_panel; // optional, may be set after init
     struct sc_screen *screen;
 
     struct sc_key_processor *kp;
@@ -48,16 +50,6 @@ struct sc_input_manager {
     uint64_t next_sequence; // used for request acknowledgements
 
     bool disconnected;
-
-    // Drag a file out of the window to copy it to the computer
-    struct {
-        bool candidate; // left button pressed on the device screen
-        bool moved; // the pointer moved since the press
-        bool armed; // the pointer left the window after a long press
-        float x;
-        float y;
-        uint64_t timestamp; // of the press, in nanoseconds
-    } drag_out;
 };
 
 struct sc_input_manager_params {

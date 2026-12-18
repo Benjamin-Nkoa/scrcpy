@@ -22,7 +22,6 @@
 enum {
     OPT_WINDOW_TITLE = 1000,
     OPT_PUSH_TARGET,
-    OPT_PULL_TARGET,
     OPT_ALWAYS_ON_TOP,
     OPT_CROP,
     OPT_RECORD_FORMAT,
@@ -50,6 +49,7 @@ enum {
     OPT_TUNNEL_HOST,
     OPT_TUNNEL_PORT,
     OPT_NO_CLIPBOARD_AUTOSYNC,
+    OPT_NO_FILE_PANEL,
     OPT_TCPIP,
     OPT_RAW_KEY_EVENTS,
     OPT_NO_DOWNSIZE_ON_ERROR,
@@ -645,6 +645,14 @@ static const struct sc_option options[] = {
                 "This option disables this cleanup."
     },
     {
+        .longopt_id = OPT_NO_FILE_PANEL,
+        .longopt = "no-file-panel",
+        .text = "Do not show the \"phone files\" panel (Windows only).\n"
+                "By default, a panel docked next to the window lets you "
+                "browse the files of the device and drag them to Windows "
+                "Explorer. It can be shown or hidden with MOD+e.",
+    },
+    {
         .longopt_id = OPT_NO_CLIPBOARD_AUTOSYNC,
         .longopt = "no-clipboard-autosync",
         .text = "By default, scrcpy automatically synchronizes the computer "
@@ -785,15 +793,6 @@ static const struct sc_option options[] = {
         .longopt = "print-fps",
         .text = "Start FPS counter, to print framerate logs to the console. "
                 "It can be started or stopped at any time with MOD+i.",
-    },
-    {
-        .longopt_id = OPT_PULL_TARGET,
-        .longopt = "pull-target",
-        .argdesc = "path",
-        .text = "Set the computer directory receiving the files dragged out "
-                "of the window (keep the left button pressed on a file, then "
-                "drag it outside).\n"
-                "Default is the Downloads folder.",
     },
     {
         .longopt_id = OPT_PUSH_TARGET,
@@ -2728,9 +2727,6 @@ parse_args_with_getopt(struct scrcpy_cli_args *args, int argc, char *argv[],
             case OPT_WINDOW_BORDERLESS:
                 opts->window_borderless = true;
                 break;
-            case OPT_PULL_TARGET:
-                opts->pull_target = optarg;
-                break;
             case OPT_PUSH_TARGET:
                 opts->push_target = optarg;
                 break;
@@ -2809,6 +2805,9 @@ parse_args_with_getopt(struct scrcpy_cli_args *args, int argc, char *argv[],
                 if (!parse_buffering_time(optarg, &opts->video_buffer)) {
                     return false;
                 }
+                break;
+            case OPT_NO_FILE_PANEL:
+                opts->file_panel = false;
                 break;
             case OPT_NO_CLIPBOARD_AUTOSYNC:
                 opts->clipboard_autosync = false;
